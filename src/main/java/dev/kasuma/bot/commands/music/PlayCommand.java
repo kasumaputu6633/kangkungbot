@@ -57,8 +57,11 @@ public class PlayCommand extends ListenerAdapter {
 
         TrackInfo info = new TrackInfo(
                 spotifyTrack.getName(),
-                spotifyTrack.getArtists()[0].getName(),
-                spotifyTrack.getAlbum().getImages()[0].getUrl(),
+                spotifyTrack.getArtists() != null && spotifyTrack.getArtists().length > 0
+                        ? spotifyTrack.getArtists()[0].getName() : "",
+                spotifyTrack.getAlbum() != null && spotifyTrack.getAlbum().getImages() != null
+                        && spotifyTrack.getAlbum().getImages().length > 0
+                        ? spotifyTrack.getAlbum().getImages()[0].getUrl() : null,
                 spotifyTrack.getDurationMs(),
                 spotifyTrack.getExternalUrls().get("spotify"),
                 member.getUser().getName()
@@ -76,7 +79,9 @@ public class PlayCommand extends ListenerAdapter {
             return;
         }
 
-        String base = spotifyTrack.getArtists()[0].getName() + " " + spotifyTrack.getName();
+        String artist = spotifyTrack.getArtists() != null && spotifyTrack.getArtists().length > 0
+                ? spotifyTrack.getArtists()[0].getName() : spotifyTrack.getName();
+        String base = artist + " " + spotifyTrack.getName();
         String[] queries = {
                 "ytsearch:" + base + " official audio",
                 "ytsearch:" + base + " audio",
@@ -139,7 +144,7 @@ public class PlayCommand extends ListenerAdapter {
             lavalink.getOrCreateLink(guildId)
                     .updatePlayer(update -> update.setTrack(queued.lavalinkTrack()))
                     .subscribe();
-            event.getHook().editOriginalEmbeds(MusicEmbeds.nowPlaying(queued.spotifyInfo())).queue();
+            event.getHook().editOriginalEmbeds(MusicEmbeds.startedPlaying(queued.spotifyInfo())).queue();
         } else {
             manager.enqueue(queued);
             List<QueuedTrack> queue = manager.getQueue();

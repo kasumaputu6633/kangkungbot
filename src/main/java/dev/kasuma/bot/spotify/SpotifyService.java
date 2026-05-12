@@ -37,8 +37,10 @@ public class SpotifyService {
             ClientCredentialsRequest request = spotifyApi.clientCredentials().build();
             ClientCredentials credentials = request.execute();
             spotifyApi.setAccessToken(credentials.getAccessToken());
+            log.info("Spotify token refreshed successfully.");
         } catch (Exception e) {
-            throw new RuntimeException("Failed to refresh Spotify token", e);
+            // Log tapi jangan throw — kalau throw, scheduled task mati selamanya
+            log.error("Failed to refresh Spotify token, will retry next cycle: {}", e.getMessage());
         }
     }
 

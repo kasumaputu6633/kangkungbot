@@ -5,6 +5,7 @@ import dev.kasuma.bot.commands.music.*;
 import dev.kasuma.bot.db.Database;
 import dev.kasuma.bot.db.QueueRepository;
 import dev.kasuma.bot.music.GuildMusicManager;
+import dev.kasuma.bot.music.InactivityHandler;
 import dev.kasuma.bot.music.LavaPlayerManager;
 import dev.kasuma.bot.spotify.SpotifyService;
 import dev.arbjerg.lavalink.libraries.jda.JDAVoiceUpdateListener;
@@ -37,6 +38,9 @@ public class Main {
         LavaPlayerManager lavaManager = new LavaPlayerManager(token, lavalinkHost, lavalinkPort, lavalinkPassword);
         lavaManager.setRepository(queueRepository);
 
+        InactivityHandler inactivityHandler = new InactivityHandler(lavaManager.getClient());
+        lavaManager.setInactivityHandler(inactivityHandler);
+
         JDA jda = JDABuilder.createDefault(token)
                 .enableIntents(GatewayIntent.GUILD_VOICE_STATES, GatewayIntent.GUILD_MESSAGES, GatewayIntent.MESSAGE_CONTENT)
                 .enableCache(CacheFlag.VOICE_STATE)
@@ -51,7 +55,8 @@ public class Main {
                         new LoopCommand(),
                         new ShuffleCommand(),
                         new QueueCommand(),
-                        new NowPlayingCommand()
+                        new NowPlayingCommand(),
+                        inactivityHandler
                 )
                 .build()
                 .awaitReady();

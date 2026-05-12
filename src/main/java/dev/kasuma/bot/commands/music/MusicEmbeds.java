@@ -21,7 +21,9 @@ public final class MusicEmbeds {
     // ── Music ─────────────────────────────────────────────────────────────────
 
     public static MessageEmbed startedPlaying(TrackInfo info) {
-        String link = formatTrackLink(info.title, info.spotifyUrl);
+        String link = hasText(info.spotifyUrl)
+                ? "[**" + truncate(escape(info.title), 100) + "**](" + info.spotifyUrl + ")"
+                : "**" + truncate(escape(info.title), 100) + "**";
         String artist = hasText(info.artist) ? " by " + escape(info.artist) : "";
         return compact(PRIMARY, getSourceIcon(info.spotifyUrl) + " Started playing " + link + artist);
     }

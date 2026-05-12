@@ -1,6 +1,7 @@
 package dev.kasuma.bot.commands.music;
 
 import dev.arbjerg.lavalink.client.LavalinkClient;
+import dev.kasuma.bot.music.GuildMusicManager;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 
@@ -20,6 +21,12 @@ public class PauseCommand extends ListenerAdapter {
 
         boolean pause = event.getName().equals("pause");
         long guildId = event.getGuild().getIdLong();
+        GuildMusicManager manager = GuildMusicManager.get(guildId);
+
+        if (manager.getCurrent() == null) {
+            event.replyEmbeds(MusicEmbeds.error("Nothing is currently playing.")).setEphemeral(true).queue();
+            return;
+        }
 
         lavalink.getOrCreateLink(guildId)
                 .getPlayer()

@@ -7,6 +7,8 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 
 import javax.annotation.Nonnull;
+import java.util.ArrayList;
+import java.util.List;
 
 public class SkipCommand extends ListenerAdapter {
 
@@ -25,7 +27,7 @@ public class SkipCommand extends ListenerAdapter {
         QueuedTrack current = manager.getCurrent();
 
         if (current == null) {
-            event.replyEmbeds(MusicEmbeds.error("Tidak ada lagu yang sedang diputar.")).setEphemeral(true).queue();
+            event.replyEmbeds(MusicEmbeds.error("Nothing is currently playing.")).setEphemeral(true).queue();
             return;
         }
 
@@ -37,8 +39,10 @@ public class SkipCommand extends ListenerAdapter {
             lavalink.getOrCreateLink(guildId)
                     .updatePlayer(update -> update.setTrack(null).setPaused(false))
                     .subscribe();
-            event.replyEmbeds(MusicEmbeds.skipped(current.spotifyInfo(), skippedBy),
-                    MusicEmbeds.queueEnded()).queue();
+            event.replyEmbeds(
+                    MusicEmbeds.skipped(current.spotifyInfo(), skippedBy),
+                    MusicEmbeds.queueEnded()
+            ).queue();
             return;
         }
 
@@ -47,6 +51,10 @@ public class SkipCommand extends ListenerAdapter {
                 .updatePlayer(update -> update.setTrack(next.lavalinkTrack()))
                 .subscribe();
 
-        event.replyEmbeds(MusicEmbeds.skipped(current.spotifyInfo(), skippedBy)).queue();
+        // Show skipped + now playing next
+        List<net.dv8tion.jda.api.entities.MessageEmbed> embeds = new ArrayList<>();
+        embeds.add(MusicEmbeds.skipped(current.spotifyInfo(), skippedBy));
+        embeds.add(MusicEmbeds.startedPlaying(next.spotifyInfo()));
+        event.replyEmbeds(embeds).queue();
     }
 }

@@ -27,6 +27,7 @@ public class LavaPlayerManager {
     private QueueRepository repository;
     private JDA jda;
     private String pendingActivity;
+    private InactivityHandler inactivityHandler;
     private final ScheduledExecutorService positionPoller = Executors.newSingleThreadScheduledExecutor();
 
     public LavaPlayerManager(String botToken, String host, int port, String password) {
@@ -42,6 +43,7 @@ public class LavaPlayerManager {
             log.info("Track started in guild {}: {}", event.getGuildId(),
                     event.getTrack().getInfo().getTitle());
             GuildMusicManager manager = GuildMusicManager.get(event.getGuildId());
+            if (inactivityHandler != null) inactivityHandler.onTrackStarted(event.getGuildId());
             if (manager.getCurrent() != null) {
                 String title = manager.getCurrent().spotifyInfo().title;
                 String artist = manager.getCurrent().spotifyInfo().artist;
@@ -72,6 +74,7 @@ public class LavaPlayerManager {
                         if (tc != null) tc.sendMessageEmbeds(dev.kasuma.bot.commands.music.MusicEmbeds.queueEnded()).queue();
                     }
                 }
+                if (inactivityHandler != null) inactivityHandler.onQueueEnded(guildId);
                 return;
             }
 
@@ -89,6 +92,10 @@ public class LavaPlayerManager {
 
     public void setRepository(QueueRepository repository) {
         this.repository = repository;
+    }
+
+    public void setInactivityHandler(InactivityHandler handler) {
+        this.inactivityHandler = handler;
     }
 
     public void setJda(JDA jda) {
@@ -207,6 +214,7 @@ public class LavaPlayerManager {
 
     public void shutdown() {
         positionPoller.shutdown();
+        if (inactivityHandler != null) inactivityHandler.shutdown();
         client.close();
     }
 }

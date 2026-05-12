@@ -75,11 +75,11 @@ public class GuildMusicManager {
         persist();
     }
 
-    public boolean isLooping() {
+    public synchronized boolean isLooping() {
         return looping;
     }
 
-    public void setLooping(boolean looping) {
+    public synchronized void setLooping(boolean looping) {
         this.looping = looping;
     }
 
