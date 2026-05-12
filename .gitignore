@@ -1,0 +1,23 @@
+# Secrets
+.env
+
+# Build output
+build/
+bin/
+target/
+*.class
+*.jar
+
+# Gradle cache
+.gradle/
+
+# Database
+data/
+
+# Lavalink logs
+lavalink/logs/
+
+# IDE
+.vscode/
+.idea/
+*.iml
